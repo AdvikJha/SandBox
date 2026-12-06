@@ -24,9 +24,40 @@ element_densities = [
     2.5   # Wet Sand
 ]
 
-#reactions = [
-#    [0, 1, 2] #Sand + Water = Wet Sand
-#]
+reactions = {
+    (0, 1): (2, 1) #Sand + Water = Wet Sand
+}
+
+def react(y1, x1, y2, x2):
+    element1 = elements_on_screen[y1][x1]
+    element2 = elements_on_screen[y2][x2]
+
+    reaction = reactions.get((element1, element2))
+
+    if reaction is None:
+        reaction = reactions.get((element2, element1))
+
+        if reaction is not None:
+            reaction = reaction[::-1]
+
+    if reaction is None:
+        return False
+
+    new_element1, new_element2 = reaction
+
+    elements_on_screen[y1][x1] = new_element1
+    colors_on_screen[y1][x1] = (
+        random.choice(element_colors[new_element1])
+        if new_element1 is not None else None
+    )
+
+    elements_on_screen[y2][x2] = new_element2
+    colors_on_screen[y2][x2] = (
+        random.choice(element_colors[new_element2])
+        if new_element2 is not None else None
+    )
+
+    return True
 
 elements_on_screen = np.full((50, 120), None, dtype=object)
 colors_on_screen = np.full((50, 120), None, dtype=object)
@@ -204,6 +235,25 @@ while running:
                             else:
                                 elements_on_screen[y][x] = target_element
                                 colors_on_screen[y][x] = target_color
+                
+                    neighbor_offsets = [
+                        (-1, 0),  # Up
+                        (1, 0),   # Down
+                        (0, -1),  # Left
+                        (0, 1)    # Right
+                    ]
+
+                    #Reactions
+                    for dy, dx in neighbor_offsets:
+                        ny = y + dy
+                        nx = x + dx
+
+                        if 0 <= ny < 50 and 0 <= nx < 120:
+                            neighbor = elements_on_screen[ny][nx]
+
+                            if neighbor is not None:
+                                react(y, x, ny, nx)
+
 
     #Fluids Gravity
     if gravity_liquid_timer >= 1 / gravity_speed:
