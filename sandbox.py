@@ -85,6 +85,28 @@ while running:
 
                         colors_on_screen[y + 1][x] = colors_on_screen[y][x]
                         colors_on_screen[y][x] = None
+                    else:
+                        left_empty = x > 0 and elements_on_screen[y + 1][x - 1] is None
+                        right_empty = x < 119 and elements_on_screen[y + 1][x + 1] is None
+
+                        if left_empty and right_empty:
+                            if random.random() < 0.5:
+                                target_x = x - 1
+                            else:
+                                target_x = x + 1
+                        elif left_empty:
+                            target_x = x - 1
+                        elif right_empty:
+                            target_x = x + 1
+                        else:
+                            target_x = None
+
+                        if target_x is not None:
+                            elements_on_screen[y + 1][target_x] = element
+                            elements_on_screen[y][x] = None
+
+                            colors_on_screen[y + 1][target_x] = colors_on_screen[y][x]
+                            colors_on_screen[y][x] = None
 
     #Render Elements
     for y, row in enumerate(elements_on_screen):
